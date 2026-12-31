@@ -19,17 +19,24 @@ jobs:
     - name: Build and start Docker containers
       run: docker compose up -d --build
 
-    - name: Wait for Laravel to initialize
+    - name: Wait for Laravel to answer
       run: |
-        echo "Menunggu container untuk mendownload dan menginisialisasi Laravel..."
-        # Berikan waktu untuk auto-install berjalan di docker
-        sleep 45
-        docker compose logs app
+        # Start pertama mengunduh Laravel, memasang paket, dan membangun frontend.
+        for attempt in $(seq 1 90); do
+          if curl -fsS -o /dev/null http://localhost:8000; then
+            echo "Laravel menjawab."
+            exit 0
+          fi
+          sleep 5
+        done
+        docker compose logs --tail=200 app
+        exit 1
 
-    - name: Verify Application is Running
+    - name: Check migrations and sign-in page
       run: |
-        # Memeriksa apakah http://localhost:8000 mengembalikan response
-        curl -f -s -o /dev/null http://localhost:8000 || (docker compose logs && exit 1)
-        
+        docker compose exec -T app php artisan migrate:status
+        curl -fsS -o /dev/null http://localhost:8000/login
+
     - name: Check Container Status
+      if: always()
       run: docker compose ps

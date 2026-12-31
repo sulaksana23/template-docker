@@ -3,10 +3,6 @@ services:
     build:
       context: .
       dockerfile: docker/Dockerfile
-      args:
-        USR: ${USR:-${USER:-appuser}}
-        UID: ${UID:-1000}
-        GID: ${GID:-1000}
     restart: unless-stopped
     tty: true
     environment:
@@ -19,12 +15,12 @@ services:
       - caddy_data:/data
       - caddy_config:/config
     ports:
-      # Selalu auto-pick port host kosong (anti bentrok).
+      # Port 0 berarti Docker memilih port host yang kosong.
       - target: 80
-        published: "0"
+        published: "${APP_PORT:-8000}"
         protocol: tcp
       - target: 5173
-        published: "0"
+        published: "${VITE_PORT:-0}"
         protocol: tcp
     depends_on:
       - db
@@ -44,7 +40,7 @@ services:
       - db-data:/var/lib/postgresql/data
     ports:
       - target: 5432
-        published: "0"
+        published: "${FORWARD_DB_PORT:-0}"
         protocol: tcp
     networks:
       - laravel-network
@@ -60,7 +56,7 @@ services:
     restart: unless-stopped
     ports:
       - target: 6379
-        published: "0"
+        published: "${FORWARD_REDIS_PORT:-0}"
         protocol: tcp
     networks:
       - laravel-network

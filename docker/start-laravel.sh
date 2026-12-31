@@ -2,6 +2,19 @@
 
 set -Eeuo pipefail
 
+# Continue as the owner of the project folder, so the bind mount is writable on any host.
+if [ "$(id -u)" -eq 0 ]; then
+  owner="$(stat -c %u /app)"
+  group="$(stat -c %g /app)"
+
+  if [ "${owner}" -ne 0 ]; then
+    export HOME=/tmp/home
+    mkdir -p "${HOME}"
+    chown -R "${owner}:${group}" "${HOME}" /data /config
+    exec setpriv --reuid="${owner}" --regid="${group}" --clear-groups "$0" "$@"
+  fi
+fi
+
 set_env() {
   local key="$1"
   local value="$2"
