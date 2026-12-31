@@ -60,8 +60,8 @@ Jika Anda lebih suka cara manual:
    ```env
    APP_PORT=8000
    VITE_PORT=5173
-   DB_PORT=5432
-   REDIS_PORT=6379
+   FORWARD_DB_PORT=5432
+   FORWARD_REDIS_PORT=6379
    ```
 3. Jalankan `docker compose up -d --build`.
 

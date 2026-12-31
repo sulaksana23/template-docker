@@ -37,17 +37,6 @@ COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 COPY docker/start-laravel.sh /usr/local/bin/start-laravel.sh
 RUN chmod +x /usr/local/bin/start-laravel.sh
 
-# Setup Custom Host User to avoid Permission Denied on WSL/Linux
-ARG USR=sulaksana60
-ARG UID=1000
-ARG GID=1000
-
-RUN groupadd -f -g ${GID} ${USR} \
-    && useradd -u ${UID} -g ${GID} -s /bin/bash -m ${USR} \
-    && mkdir -p /data /config /app \
-    && chown -R ${USR}:${GID} /data /config /app \
-    && chmod -R 775 /data /config
-
-USER ${USR}
-
+# start-laravel.sh starts as root, then continues as the owner of the project folder,
+# so files it creates belong to the host user whatever their user ID is.
 WORKDIR /app
